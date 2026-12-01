@@ -374,6 +374,10 @@ $Setglobal LIMITSFORFUELS
 $Setglobal MUSTRUN
 *!option yes
 
+* Seasonal energy cap per transmission line: flow over a season at most a share of capacity times season length (data from pybalmorel weekly-flow-cap)
+$Setglobal XFLOWCAP
+*!option yes
+
 * Allow demand elasticity (it should be checked before using it)
 $setglobal DFLEXQUANT
 *!option yes

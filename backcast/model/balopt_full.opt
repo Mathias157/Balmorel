@@ -377,6 +377,13 @@ $Setglobal MUSTRUN
 *!option yes
 $if EXIST '../data/MUSTRUN_FLOOR.inc' $Setglobal MUSTRUN yes
 
+* Seasonal energy cap per transmission line: flow over a season at most a share of capacity times season length
+* (data from pybalmorel weekly-flow-cap: the observed weekly mean flow, so it calibrates on the flow validation metric, see pybalmorel ADR 0017).
+* Backcast: on as soon as weekly-flow-cap has written XFLOWCAP_S.inc.
+$Setglobal XFLOWCAP
+*!option yes
+$if EXIST '../data/XFLOWCAP_S.inc' $Setglobal XFLOWCAP yes
+
 * Allow demand elasticity (it should be checked before using it)
 $setglobal DFLEXQUANT
 *!option yes

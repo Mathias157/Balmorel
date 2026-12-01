@@ -108,7 +108,25 @@ which are a validation metric; flows only decide, once per direction,
 whether its reports are credible. Written as weekly `XKRATE` overrides to
 `XKRATE_ENTSOE.inc`. A calibration input.
 _Avoid_: NTC, offered capacity (a TSO's market allocation, which also cuts
-for internal congestion); weekly limit (collides with Observed Flow Limit)
+for internal congestion); weekly limit (collides with Observed Flow Limit and
+weekly flow cap)
+
+**Weekly flow cap**:
+The most electricity one direction of an interconnector may carry in a given
+week of the backcast year: the mean observed ENTSO-E flow in that direction
+over the week's hours with data, as a share of the Observed Flow Limit, times
+the week's hours. Balmorel may move that energy in whichever hours it likes,
+within each hour's capacity, but no more over the week; a week without flow
+closes the direction for that week. Weeks with data in fewer than half their
+hours, and directions without data, are not capped. Written to
+`XFLOWCAP_S.inc`, whose existence switches Balmorel's `XFLOWCAP` addon on.
+Used as a calibration input, but by exception: it is taken from observed
+flows, a validation metric, and a future scenario could not be given it, so
+it fixes the ceiling of each direction's weekly flow energy by construction
+(pybalmorel ADR 0017).
+_Avoid_: Transmission availability (that limits the power in every hour, from
+outage reports); weekly energy limit (says nothing of where the cap comes
+from)
 
 **Must-run floor**:
 The lowest electricity output a zone's fossil, biomass or waste fuel group
@@ -125,10 +143,12 @@ an observed level)
 
 **Validation metric**:
 A result the model must reproduce on its own to pass backcast validation:
-prices, cross-border flows, the fossil mix above the must-run floor,
-electric heating (reported apart, see Backcast validation), and the timing
-of nuclear and hydro output within the year. Never derived from the same data
-as a calibration input.
+prices, cross-border flows (with the weekly flow cap on, only where they
+fall short of the observed weekly energy, and their shape within the week),
+the fossil mix above the must-run floor, electric heating (reported apart,
+see Backcast validation), and the timing of nuclear and hydro output within
+the year. Never derived from the same data as a calibration input, except
+the weekly flow cap, which is taken from observed flows.
 _Avoid_: Target (ambiguous between the two)
 
 **Observed load**:
