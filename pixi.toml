@@ -23,18 +23,30 @@ cmd = "rsync -avzu mberos@login2.hpc.dtu.dk:'/work3/mberos/Balmorel/{{ scenario 
 description = "Get MainResults from a scenario folder (first arg) with a certain suffix (second arg, defaults to *)"
 
 [tasks.format]
-args = ["scenario_name", { arg = "backcast_folder", default = "backcast" }]
-cmd = "python -m pybalmorel.backcasting format {{ backcast_folder }} {{ backcast_folder }}/entsoedata 2023 --overwrite --scenario-name {{ scenario_name }}"
+args = [
+  "scenario_name",
+  { arg = "backcast_folder", default = "backcast" },
+  { arg = "year", default = "2023" },
+]
+cmd = "python -m pybalmorel.backcasting format {{ backcast_folder }} {{ backcast_folder }}/entsoedata {{ year }} --overwrite --scenario-name {{ scenario_name }}"
 description = "Format a backcasting result into .csv's for quicker plotting and comparison to ENTSO-E data"
 
 [tasks.compare]
-args = [{ arg = "backcast_folder", default = "backcast" }]
+args = [
+  "scenario_name",
+  { arg = "backcast_folder", default = "backcast" },
+  { arg = "year", default = "2023" },
+]
 cmd = """
 python -m pybalmorel.backcasting generation {{ backcast_folder }} --style dark --output-dir analysis/plots \
 && python -m pybalmorel.backcasting prices {{ backcast_folder }} --style dark --output-dir analysis/plots \
 && python -m pybalmorel.backcasting price-duration {{ backcast_folder }} --style dark --output-dir analysis/plots \
 && python -m pybalmorel.backcasting flows {{ backcast_folder }} --style dark --output-dir analysis/plots \
-&& python -m pybalmorel.backcasting statistics {{ backcast_folder }}
+&& python -m pybalmorel.backcasting statistics {{ backcast_folder }} \
+&& python -m pybalmorel.backcasting generation-monthly {{ backcast_folder }} --style dark --output-dir analysis/plots \
+&& python -m pybalmorel.backcasting hydro-storage {{ backcast_folder }} {{ backcast_folder }}/entsoedata {{ year }} --scenario-name {{ scenario_name }} --style dark --output-dir analysis/plots \
+&& pixi run analyse --dark-style --plot-ext .png --dark-style --plot-ext .png map electricity {{ scenario_name }} {{ year }} --lines FlowYear  \
+&& pixi run analyse --dark-style --plot-ext .png --dark-style --plot-ext .png entsoe-map {{ backcast_folder }}/entsoedata {{ year }} 
 """
 description = "Plot and compare recently formatted results relative to ENTSO-E data."
 
