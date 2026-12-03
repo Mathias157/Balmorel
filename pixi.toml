@@ -22,6 +22,22 @@ args = ["scenario", { arg = "suffix", default = "*" }]
 cmd = "rsync -avzu mberos@login2.hpc.dtu.dk:'/work3/mberos/Balmorel/{{ scenario }}/model/MainResults{{ suffix }}.gdx' {{ scenario }}/model/"
 description = "Get MainResults from a scenario folder (first arg) with a certain suffix (second arg, defaults to *)"
 
+[tasks.format]
+args = ["scenario_name", { arg = "backcast_folder", default = "backcast" }]
+cmd = "python -m pybalmorel.backcasting format {{ backcast_folder }} {{ backcast_folder }}/entsoedata 2023 --overwrite --scenario-name {{ scenario_name }}"
+description = "Format a backcasting result into .csv's for quicker plotting and comparison to ENTSO-E data"
+
+[tasks.compare]
+args = [{ arg = "backcast_folder", default = "backcast" }]
+cmd = """
+python -m pybalmorel.backcasting generation {{ backcast_folder }} --style dark --output-dir analysis/plots \
+&& python -m pybalmorel.backcasting prices {{ backcast_folder }} --style dark --output-dir analysis/plots \
+&& python -m pybalmorel.backcasting price-duration {{ backcast_folder }} --style dark --output-dir analysis/plots \
+&& python -m pybalmorel.backcasting flows {{ backcast_folder }} --style dark --output-dir analysis/plots \
+&& python -m pybalmorel.backcasting statistics {{ backcast_folder }}
+"""
+description = "Plot and compare recently formatted results relative to ENTSO-E data."
+
 [dependencies]
 premailer = ">=3.10.0,<4"
 click = ">=8.3.1,<9"
