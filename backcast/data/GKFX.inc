@@ -29,3 +29,17 @@ GKFX('2023','CH_VRE-PV_Utility_scale_no_tracking_RG1','GNR_PV-Utility_scale_no_t
 GKFX('2023','NO3_ONS_Existing_RG1','GNR_WT_Wind_ONS_Existing_RG1') = 2120 / 837.598 * GKFX('2023','NO3_ONS_Existing_RG1','GNR_WT_Wind_ONS_Existing_RG1');
 GKFX('2023','NO3_ONS_Existing_RG2','GNR_WT_Wind_ONS_Existing_RG2') = 2120 / 837.598 * GKFX('2023','NO3_ONS_Existing_RG2','GNR_WT_Wind_ONS_Existing_RG2');
 GKFX('2023','NO3_ONS_Existing_RG3','GNR_WT_Wind_ONS_Existing_RG3') = 2120 / 837.598 * GKFX('2023','NO3_ONS_Existing_RG3','GNR_WT_Wind_ONS_Existing_RG3');
+
+* Italy and Finland solar PV: base GKFX_renewable.inc has 5431 MW (IT) and
+* 18 MW (FIN) in 2023, one area each, against ENTSO-E's 24.15 and 0.85 TWh of
+* solar output. Available output on base capacity was 10.28 and 0.02 TWh,
+* which vre-flh couldn't scale (factors 2.35 and 39.6), so IT lacked about
+* 14 TWh of solar. ENTSO-E has no usable installed capacity here (none for
+* the Italian zones; FI's 18 MW misses the distributed PV its output
+* includes), so each is set to the capacity that gives ENTSO-E's output at
+* the weather year's full-load hours (IT 1892 h, FIN 1194 h; vre-flh factor
+* 1). Italy's actual fleet is larger (about 30 GW), but ENTSO-E's output
+* covers only part of it, and available energy is GKFX x FLH either way.
+* Added 2026-12-04; base unchanged.
+GKFX('2023','IT_VRE-PV_Utility_scale_no_tracking_RG1','GNR_PV-Utility_scale_no_tracking_RG1_Existing') = 12760.3;
+GKFX('2023','FIN_VRE-PV_Utility_scale_no_tracking_RG1','GNR_PV-Utility_scale_no_tracking_RG1_Existing') = 712.1;

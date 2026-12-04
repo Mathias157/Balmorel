@@ -186,21 +186,49 @@ _Avoid_: Target (ambiguous between the two)
 **Observed load**:
 Electricity demand as actually measured, taken from ENTSO-E. It includes
 whatever EV charging and power-to-heat happened that year. It sets the
-demand level, so it is a calibration input at every level, the system's and
-each country's: a country's gap between Balmorel's load and observed load is
-not a supply-side error. With the iterated demand level it is what the last
-iteration left, the change in the country's electric heating and transmission
-losses since the previous run. In the first run of a backcast year, whose
+demand level and the netted demand profile, so it is a calibration input at
+every level, the system's, each country's and each hour's: a country's gap
+between Balmorel's load and observed load is not a supply-side error. With
+the iterated demand level and profile it is what the last iteration left, the
+change in the country's electric heating and transmission losses since the
+previous run, in each hour. In the first run of a backcast year, whose
 level leaves out Eurostat's heating, it is the electric-heating error
 (Balmorel's electric heating less Eurostat's) plus transmission losses.
 _Avoid_: Demand (ambiguous)
 
+**Observed demand profile**:
+The hourly shape of a backcast's exogenous electricity demand in the first
+run of a backcast year, and after it in the regions the netted demand
+profile can't cover: the backcast year's observed load on the backcast
+calendar. Balmorel scales it to the demand level, so only its shape is
+observed. Observed load already contains the electric heating that Balmorel
+adds on top of its exogenous demand, so the heating's seasonal and hourly
+variation is counted twice. A calibration input.
+_Avoid_: Modelled demand (CorRES's profile, which a backcast does not use);
+load profile
+
+**Netted demand profile**:
+The hourly shape of a region's exogenous electricity demand in a backcast run
+after the first: its observed load in each hour, less what the previous
+backcast run added on top of its exogenous demand in that hour (transmission
+losses, electric heating, and distribution losses on anything but exogenous
+demand), net of distribution losses and floored at zero. It shapes all of
+the region's exogenous demand, and its annual total is the demand level: the
+two are one series, iterated together, so that Balmorel's load is the
+observed load in every hour. Where Balmorel's electric heating is wrong, the
+netted profile carries the error (Italy 2023: half as high in winter as in
+summer); its winter/summer ratio against the observed load's is part of the
+electric-heating finding. A region whose observed load is implausible, or
+whose demand level isn't written, keeps its observed demand profile. A
+calibration input (pybalmorel ADR 0019).
+_Avoid_: Observed demand profile (the raw observed shape); residual load
+(load net of wind and solar)
+
 **Modelled demand**:
 The exogenous electricity demand profile produced by CorRES for a weather year
 and used as Balmorel input. It excludes the consumption Balmorel decides
-endogenously (power-to-heat, EV charging), so it is not compared with observed
-load on its own. Observed load is compared with modelled demand plus that
-endogenous consumption, which is how the power-to-heat share is validated.
+endogenously (power-to-heat, EV charging). A backcast does not use it: its
+exogenous demand follows the observed demand profile instead.
 _Avoid_: Demand (ambiguous), load
 
 **Demand level**:
@@ -217,7 +245,8 @@ year has no previous run and leaves out the electricity Eurostat reports for
 heating instead (household space and water heating, electric boilers and
 heat pumps in district heating). Taken from ENTSO-E's load rather than
 Eurostat's final consumption because the two differ in coverage (DE: ENTSO-E
-sees 7% less). Written as `DE` overrides to `DE_ENTSOE.inc`, which the
+sees 7% less). With the previous run's heating, it is the annual total of the
+netted demand profile. Written as `DE` overrides to `DE_ENTSOE.inc`, which the
 backcast applies again after the INDUSTRY and INDIVUSERS addons have
 adjusted `DE`. A calibration input; electric heating, Balmorel's against
 Eurostat's, stays a validation metric.
