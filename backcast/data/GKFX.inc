@@ -17,3 +17,15 @@ GKFX('2023','FinA','GNR_ST_NUCL_CND_E-33') = GKFX('2024','FinA','GNR_ST_NUCL_CND
 * against about 6 GW built. Scaled here for the backcast only; base unchanged.
 GKFX('2023','CH_VRE-PV_Utility_scale_no_tracking_RG1','GNR_PV-Utility_scale_no_tracking_RG1_Existing')
   = 1000 * GKFX('2023','CH_VRE-PV_Utility_scale_no_tracking_RG1','GNR_PV-Utility_scale_no_tracking_RG1_Existing');
+
+* Norway NO3: base GKFX_renewable.inc has 837.6 MW of onshore wind in 2023
+* (93.1 + 372.3 + 372.3 over the three resource grades, flat since 2020),
+* against ENTSO-E's installed 2120 MW (installed generation capacity, NO3,
+* 2023). NO3 thereby had half its observed wind output (2.7 vs 5.6 TWh), which
+* vre-flh couldn't scale (factor 2.08), and imported about 300 MW more than
+* observed all year; with the weekly flow cap, that had nowhere to come from
+* (NO3, S46). Scaled to ENTSO-E's total, keeping base's split over grades;
+* base unchanged. vre-flh then calibrates the level.
+GKFX('2023','NO3_ONS_Existing_RG1','GNR_WT_Wind_ONS_Existing_RG1') = 2120 / 837.598 * GKFX('2023','NO3_ONS_Existing_RG1','GNR_WT_Wind_ONS_Existing_RG1');
+GKFX('2023','NO3_ONS_Existing_RG2','GNR_WT_Wind_ONS_Existing_RG2') = 2120 / 837.598 * GKFX('2023','NO3_ONS_Existing_RG2','GNR_WT_Wind_ONS_Existing_RG2');
+GKFX('2023','NO3_ONS_Existing_RG3','GNR_WT_Wind_ONS_Existing_RG3') = 2120 / 837.598 * GKFX('2023','NO3_ONS_Existing_RG3','GNR_WT_Wind_ONS_Existing_RG3');

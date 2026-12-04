@@ -25,6 +25,7 @@
 * NL offshore: 11.52 TWh
 * NO1 onshore: 0.92 TWh
 * NO2 onshore: 4.36 TWh
+* NO3 onshore: 5.57 TWh
 * NO4 onshore: 3.00 TWh
 * PL onshore: 22.00 TWh
 * PT offshore: 0.08 TWh
@@ -85,9 +86,9 @@ WNDFLH('DK2_ONS_Existing_RG3')=2269.6;
 WNDFLH('EE_ONS_Existing_RG1')=2530.8;
 WNDFLH('EE_ONS_Existing_RG2')=2530.8;
 WNDFLH('EE_ONS_Existing_RG3')=2530.8;
-WNDFLH('ES_OFF2_OFF_Existing_RG1')=2774.9;
-WNDFLH('ES_OFF2_OFF_Existing_RG2')=2774.9;
-WNDFLH('ES_OFF2_OFF_Existing_RG3')=2774.9;
+WNDFLH('ES_OFF2_OFF_Existing_RG1')=2774.8;
+WNDFLH('ES_OFF2_OFF_Existing_RG2')=2774.8;
+WNDFLH('ES_OFF2_OFF_Existing_RG3')=2774.8;
 WNDFLH('ES_ONS_Existing_RG1')=2077.1;
 WNDFLH('ES_ONS_Existing_RG2')=2077.1;
 WNDFLH('ES_ONS_Existing_RG3')=2077.1;
@@ -136,6 +137,9 @@ WNDFLH('NO1_ONS_Existing_RG3')=2276.5;
 WNDFLH('NO2_ONS_Existing_RG1')=3825.8;
 WNDFLH('NO2_ONS_Existing_RG2')=3825.8;
 WNDFLH('NO2_ONS_Existing_RG3')=3825.8;
+WNDFLH('NO3_ONS_Existing_RG1')=2628.9;
+WNDFLH('NO3_ONS_Existing_RG2')=2628.9;
+WNDFLH('NO3_ONS_Existing_RG3')=2628.9;
 WNDFLH('NO4_ONS_Existing_RG1')=2583.5;
 WNDFLH('NO4_ONS_Existing_RG2')=2583.5;
 WNDFLH('NO4_ONS_Existing_RG3')=2583.5;

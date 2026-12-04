@@ -68,10 +68,40 @@ _Avoid_: Hydro (ambiguous about pumped storage)
 For a country whose CorRES inflow fails the plausibility check, or that
 CorRES covers only partly or not at all, the inflow level comes from observed
 long-term natural-inflow hydro generation instead. CorRES still provides that
-year's variation where it has data; a country without CorRES data gets none.
-It is a stopgap until CorRES fixes and completes its inflow series.
+year's variation where it has data. A country without CorRES data borrows
+the variation of the nearest country that has it, and a week without CorRES
+inflow borrows that week from the nearest country, at the borrowing
+country's own level. It is a stopgap until CorRES fixes and completes its
+inflow series.
 _Avoid_: Hydro calibration (the backcast year's generation is never the
 reference)
+
+**Reservoir volume**:
+The most energy a country's hydro reservoirs can hold, counted as the
+electricity their stored water would generate.
+_Avoid_: Storage capacity (ambiguous with the turbines' power)
+
+**Level band**:
+The lowest and highest level a country's reservoirs may hold at the start of
+each week, as shares of the reservoir volume. A band that follows each week's
+historical range (a seasonal envelope, as in the Nordics) steers the
+reservoir trajectory through the year; a flat band only bounds it.
+_Avoid_: HYRSDATA band, storage band
+
+**Reservoir filling**:
+The energy stored in a country's hydro reservoirs at the start of each week
+of the backcast year, as the country reports it to ENTSO-E. Coverage is the
+country's own and may include pumped-storage basins. Its annual extremes
+are a calibration input (they set the reservoir volume and, where the
+seasonal envelope is missing or borrowed, the level band); its weekly course
+is a validation metric.
+_Avoid_: Storage profile, filling rate (ENTSO-E's name; it is an energy, not
+a share)
+
+**Reservoir trajectory**:
+The level of a country's hydro reservoirs at the start of each week of a
+backcast run. It is compared against the reservoir filling.
+_Avoid_: Storage profile
 
 **VRE level**:
 The annual output a country's wind or solar fleet could deliver in the
@@ -147,8 +177,10 @@ prices, cross-border flows (with the weekly flow cap on, only where they
 fall short of the observed weekly energy, and their shape within the week),
 the fossil mix above the must-run floor, electric heating (reported apart,
 see Backcast validation), and the timing of nuclear and hydro output within
-the year. Never derived from the same data as a calibration input, except
-the weekly flow cap, which is taken from observed flows.
+the year, and the reservoir trajectory. Never derived from the same data as
+a calibration input, with two exceptions: the weekly flow cap, which is taken
+from observed flows, and the reservoir filling, whose annual extremes set
+reservoir volumes and level bands (pybalmorel ADR 0018).
 _Avoid_: Target (ambiguous between the two)
 
 **Observed load**:
