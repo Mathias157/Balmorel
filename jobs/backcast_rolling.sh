@@ -29,6 +29,7 @@
 
 # Load error handling and GAMS paths
 source ../jobs/functions.sh
+source run_name.sh
 
 # The year comes from data/Y.inc, written by backcast_fullyear.sh, whose
 # results this run imports

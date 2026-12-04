@@ -28,7 +28,8 @@
 #BSUB -e ../logs/backcasting_fullyear_%J.err
 
 # Load error handling and GAMS paths
-# source ../jobs/functions.sh
+source ../jobs/functions.sh
+source run_name.sh
 
 # Backcast year and seasons - change these. The year is written to data/Y.inc,
 # so the model aborts if the inputs (e.g. TAX_CO2_ST) have no data for it.
@@ -37,7 +38,6 @@ year=2023
 seasons='S01*S52'
 
 scenario='APS'
-run_name='backcast'
 
 # Check if simex exists, create if not
 if not [ -d "simex" ]; then
