@@ -50,6 +50,7 @@ cmd = """
 python -m pybalmorel.backcasting generation {{ backcast_folder }} --style dark --output-dir analysis/plots \
 && python -m pybalmorel.backcasting prices {{ backcast_folder }} --style dark --output-dir analysis/plots \
 && python -m pybalmorel.backcasting price-duration {{ backcast_folder }} --style dark --output-dir analysis/plots \
+&& python -m pybalmorel.backcasting prices-monthly {{ backcast_folder }} --style dark --output-dir analysis/plots \
 && python -m pybalmorel.backcasting flows {{ backcast_folder }} --style dark --output-dir analysis/plots \
 && python analysis/backcast_capture_prices.py --scenario-name {{ scenario_name }} \
 && python -m pybalmorel.backcasting generation-monthly {{ backcast_folder }} --style dark --output-dir analysis/plots \
