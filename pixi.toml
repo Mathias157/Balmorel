@@ -17,6 +17,15 @@ sync-up = { cmd = "rsync -avzu --filter=':- .gitignore'  ./ mberos@login2.hpc.dt
 sync-plots = { cmd = "rsync -avzu mberos@login2.hpc.dtu.dk:'/work3/mberos/Balmorel/analysis/plots/*' analysis/plots/", description = "Download everything from analysis/plots" }
 sync-output = { cmd = "rsync -avzu mberos@login2.hpc.dtu.dk:'/work3/mberos/Balmorel/analysis/output/*' analysis/output/", description = "Download everything from analysis/output" }
 
+[tasks.demand-level]
+args = [
+  "scenario_name",
+  { arg = "backcast_folder", default = "backcast" },
+  { arg = "year", default = "2023" },
+]
+cmd = "python -m pybalmorel.backcasting demand-level {{ backcast_folder }} {{ backcast_folder }}/entsoedata {{ year }} --scenario-name {{ scenario_name }}"
+description = "Match electricity demand levels by correcting power-to-heat levels from a previous run."
+
 [tasks.sync-mainresults]
 args = ["scenario", { arg = "suffix", default = "*" }]
 cmd = "rsync -avzu mberos@login2.hpc.dtu.dk:'/work3/mberos/Balmorel/{{ scenario }}/model/MainResults{{ suffix }}.gdx' {{ scenario }}/model/"
