@@ -33,6 +33,15 @@ the one validation metric on the demand side, is reported apart, as a
 finding about the heat sector.
 _Avoid_: Backcast preprocessing
 
+**Cumulative backcast runs**:
+A sequence of backcast runs of the same backcast year in which each run keeps
+everything the run before it had and adds one step: one or more calibration
+inputs or model changes. A step's effect is read against the run before it,
+and it depends on the order of the steps, so the steps are not independent
+effects. The counterpart of leave-one-out ablation, in which each run removes
+one development from a fixed reference run.
+_Avoid_: Ablation (that removes from a reference run; it does not add)
+
 **Calibration input**:
 A backcast input derived from observed data for the backcast year that says
 what was available or given that year (nuclear and thermal outages, the
