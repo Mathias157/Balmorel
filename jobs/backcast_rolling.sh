@@ -40,7 +40,6 @@ if [ "$(echo "$year" | wc -l)" -ne 1 ] || [ -z "$year" ]; then
 fi
 
 scenario='APS'
-run_name='backcast'
 
 # Rolling horison simulation
 cat data/T_roll.inc >data/T.inc
