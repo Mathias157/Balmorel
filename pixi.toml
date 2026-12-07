@@ -51,9 +51,10 @@ python -m pybalmorel.backcasting generation {{ backcast_folder }} --style dark -
 && python -m pybalmorel.backcasting prices {{ backcast_folder }} --style dark --output-dir analysis/plots \
 && python -m pybalmorel.backcasting price-duration {{ backcast_folder }} --style dark --output-dir analysis/plots \
 && python -m pybalmorel.backcasting flows {{ backcast_folder }} --style dark --output-dir analysis/plots \
-&& python -m pybalmorel.backcasting statistics {{ backcast_folder }} \
+&& python analysis/backcast_capture_prices.py --scenario-name {{ scenario_name }} \
 && python -m pybalmorel.backcasting generation-monthly {{ backcast_folder }} --style dark --output-dir analysis/plots \
 && python -m pybalmorel.backcasting hydro-storage {{ backcast_folder }} {{ backcast_folder }}/entsoedata {{ year }} --scenario-name {{ scenario_name }} --style dark --output-dir analysis/plots \
+&& python -m pybalmorel.backcasting statistics {{ backcast_folder }} \
 && pixi run analyse --dark-style --plot-ext .png --dark-style --plot-ext .png map electricity {{ scenario_name }} {{ year }} --lines FlowYear  \
 && pixi run analyse --dark-style --plot-ext .png --dark-style --plot-ext .png entsoe-map {{ backcast_folder }}/entsoedata {{ year }} 
 """

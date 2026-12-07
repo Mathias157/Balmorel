@@ -27,8 +27,15 @@ output and prices co-move inside it, not the between-season part (e.g. more
 wind in winter, when prices are higher). TWh are annualised from the hours
 used.
 
+--scenario-name picks the run, as in model/MainResults_<scenario-name>.gdx;
+it defaults to <folder>_R<year>, e.g. backcast_R2023, as in pybalmorel's
+backcasting commands. Plots are named after the run without the folder
+prefix (backcast_capture_prices_PABFHMTPXMGF_R2023.png), so runs don't
+overwrite each other's.
+
 Run from the repo root (GAMS_SYSTEM_DIR comes from .env):
     pixi run python analysis/backcast_capture_prices.py
+    pixi run python analysis/backcast_capture_prices.py --scenario-name backcast_PABFHMTPXMGF_R2023
     pixi run python analysis/backcast_capture_prices.py --seasons S48-S09 --label winter
 """
 
@@ -43,6 +50,7 @@ from matplotlib.lines import Line2D
 from pybalmorel.backcasting.__main__ import (
     PRICE_DURATION_REGION_ORDER,
     balmorel_prices_in_year,
+    default_scenario_name,
     format_entsoe_data,
     load_balmorel_data,
     load_observed_prices,
@@ -124,6 +132,12 @@ def selected_hours(year: int, seasons: list[str], terms: list[str]) -> pd.Dateti
     return pd.DatetimeIndex(calendar.Timestamp[chosen])
 
 
+def run_label(scenario: str, scenario_path: str) -> str:
+    """The scenario name without its folder prefix, e.g. 'PABFHMTPXMGF_R2023'
+    for backcast_PABFHMTPXMGF_R2023 in the folder 'backcast'."""
+    return scenario.removeprefix(f"{Path(scenario_path).resolve().name}_")
+
+
 def balmorel_data(scenario: str, scenario_path: str, year: int, overwrite: bool):
     """Hourly Balmorel wind and solar output per zone and resource grade, and
     hourly prices per zone (nominal EUR of `year`, solved hours only).
@@ -133,7 +147,10 @@ def balmorel_data(scenario: str, scenario_path: str, year: int, overwrite: bool)
             'Technology', 'Grade', 'Time', 'Value' (MW), and prices with index
             'Time' and one column per zone.
     """
-    _, prices, generation, _ = load_balmorel_data(scenario, scenario_path, year, overwrite)
+    try:
+        _, prices, generation, _ = load_balmorel_data(scenario, scenario_path, year, overwrite)
+    except FileNotFoundError as error:  # no MainResults_<scenario>.gdx; lists the ones there
+        raise click.UsageError(str(error)) from None
     cached = set(generation.Scenario.unique()) | set(prices.Scenario.unique())
     if cached != {scenario}:
         raise click.UsageError(
@@ -296,7 +313,7 @@ def region_order(regions) -> list[str]:
     return known + sorted(set(regions) - set(known))
 
 
-def draw(table, compared, metric: str, year: int, scenario: str, style: str, selection: str):
+def draw(table, compared, metric: str, year: int, run: str, style: str, selection: str):
     """Dot plot per technology: ENTSO-E and Balmorel per region, joined by a
     line; Europe on top."""
     title, unit = METRICS[metric]
@@ -350,7 +367,7 @@ def draw(table, compared, metric: str, year: int, scenario: str, style: str, sel
         fig.text(0.07, 0.965, f"{title}  ·  {unit}", fontsize=9, fontweight="semibold",
                  color=tokens["ink"], va="top")
         fig.text(0.07, 0.925,
-                 f"Balmorel {scenario.split('_')[-1]} vs ENTSO-E, per region  ·  {selection}",
+                 f"Balmorel {run} vs ENTSO-E, per region  ·  {selection}",
                  fontsize=6.5, color=tokens["muted"], va="top")
         handles = [
             Line2D([], [], ls="", marker="o", ms=5, color=ENTSOE_COLOUR, label="ENTSO-E"),
@@ -376,8 +393,9 @@ def save(fig, path: Path):
 
 
 @click.command()
-@click.option("--scenario", default="backcast_R2023", show_default=True,
-              help="MainResults_<scenario>.gdx")
+@click.option("--scenario-name", "--scenario", "scenario", default=None,
+              help="The run, as in <scenario-path>/model/MainResults_<scenario-name>.gdx. "
+              "Default: <folder>_R<year>, e.g. backcast_R2023")
 @click.option("--scenario-path", default="backcast", show_default=True)
 @click.option("--entsoe-path", default="backcast/entsoedata", show_default=True)
 @click.option("--year", default=2023, show_default=True)
@@ -399,6 +417,10 @@ def save(fig, path: Path):
 def main(scenario, scenario_path, entsoe_path, year, min_twh, seasons, terms, label, style,
          overwrite, plot_path, output_path):
     plot_path, output_path = Path(plot_path), Path(output_path)
+    if scenario is None:
+        scenario = default_scenario_name(scenario_path, year)
+    run = run_label(scenario, scenario_path)
+    print(f"Scenario: {scenario}")
     chosen = selected_hours(
         year, parse_labels(seasons, SEASONS, "--seasons"), parse_labels(terms, TERMS, "--terms")
     )
@@ -439,8 +461,8 @@ def main(scenario, scenario_path, entsoe_path, year, min_twh, seasons, terms, la
 
     plot_path.mkdir(parents=True, exist_ok=True)
     for metric in METRICS:
-        fig = draw(table, compared, metric, year, scenario, style, selection)
-        save(fig, plot_path / f"backcast_{metric}s_{scenario.split('_')[-1]}{suffix}")
+        fig = draw(table, compared, metric, year, run, style, selection)
+        save(fig, plot_path / f"backcast_{metric}s_{run}{suffix}")
         plt.close(fig)
 
 

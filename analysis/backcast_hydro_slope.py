@@ -24,8 +24,13 @@ EUR of the backcast year, as ENTSO-E's are.
 
 Meant for the hourly rolling run (R); in F only every 7th hour is solved.
 
+--scenario-name picks the run, as in model/MainResults_<scenario-name>.gdx;
+it defaults to <folder>_R<year>, e.g. backcast_R2023, as in pybalmorel's
+backcasting commands.
+
 Run from the repo root (GAMS_SYSTEM_DIR comes from .env):
     pixi run python analysis/backcast_hydro_slope.py
+    pixi run python analysis/backcast_hydro_slope.py --scenario-name backcast_PABFHMTPXMGF_R2023
 """
 
 from pathlib import Path
@@ -36,6 +41,7 @@ import pandas as pd
 from pybalmorel.backcasting.__main__ import (
     balmorel_prices_in_year,
     balmorel_to_category,
+    default_scenario_name,
     entsoe_to_category,
     load_balmorel_data,
     load_observed_generation,
@@ -52,7 +58,10 @@ SOURCES = {"ENTSOE": "ENTSO-E", "BALMOREL": "Balmorel"}
 def balmorel_data(scenario: str, scenario_path: str, year: int, overwrite: bool):
     """Hourly Balmorel hydro output (GW) and price (nominal €/MWh), each
     indexed by 'Time' with one column per canonical region, solved hours only."""
-    _, prices, generation, _ = load_balmorel_data(scenario, scenario_path, year, overwrite)
+    try:
+        _, prices, generation, _ = load_balmorel_data(scenario, scenario_path, year, overwrite)
+    except FileNotFoundError as error:  # no MainResults_<scenario>.gdx; lists the ones there
+        raise click.UsageError(str(error)) from None
     cached = set(generation.Scenario.unique()) | set(prices.Scenario.unique())
     if cached != {scenario}:
         raise click.UsageError(
@@ -135,8 +144,9 @@ def slope_table(b_hydro, b_prices, e_hydro, e_prices, year: int) -> pd.DataFrame
 
 
 @click.command()
-@click.option("--scenario", default="backcast_R2023", show_default=True,
-              help="MainResults_<scenario>.gdx")
+@click.option("--scenario-name", "--scenario", "scenario", default=None,
+              help="The run, as in <scenario-path>/model/MainResults_<scenario-name>.gdx. "
+              "Default: <folder>_R<year>, e.g. backcast_R2023")
 @click.option("--scenario-path", default="backcast", show_default=True)
 @click.option("--entsoe-path", default="backcast/entsoedata", show_default=True)
 @click.option("--year", default=2023, show_default=True)
@@ -147,6 +157,9 @@ def slope_table(b_hydro, b_prices, e_hydro, e_prices, year: int) -> pd.DataFrame
               "cache (which pybalmorel's format command shares)")
 @click.option("--output-path", default="analysis/output", show_default=True)
 def main(scenario, scenario_path, entsoe_path, year, min_std, overwrite, output_path):
+    if scenario is None:
+        scenario = default_scenario_name(scenario_path, year)
+    print(f"Scenario: {scenario}")
     b_hydro, b_prices = balmorel_data(scenario, scenario_path, year, overwrite)
     e_hydro, e_prices = entsoe_data(entsoe_path, year)
     table = slope_table(b_hydro, b_prices, e_hydro, e_prices, year)
