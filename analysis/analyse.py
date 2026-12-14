@@ -32,6 +32,7 @@ from functions import (
     format_backcap_adequacy_results,
     format_lole_ens_adequacy_results,
 )
+from functions.explore_transmission import explore_transmission
 from functions.costs import combine_capex_opex
 from functions.formats import individual_heating_areas, industry_heating_areas
 from functions.heatmap import (
@@ -54,6 +55,8 @@ from pybalmorel.formatting import balmorel_colours, mberos_colours
 from pybalmorel.utils import symbol_to_df
 from pybalmorel import geofiles
 
+# Parameters
+GAMS_SYSTEM_DIR = config("GAMS_SYSTEM_DIR")
 
 # Some formatting
 balmorel_colours["SYNFUELPRODUCER"] = "#E8C3A8"
@@ -123,7 +126,7 @@ marker_cycle = itertools.cycle(markers)
     "--gams-sysdir",
     type=str,
     required=False,
-    default=config("GAMS_SYSTEM_DIR"),
+    default=GAMS_SYSTEM_DIR,
     help="Path to GAMS system directory. If none, will look for it in LD_LIBRARY_PATH, which can be set in an .env file",
 )
 @click.option(
@@ -2344,6 +2347,26 @@ def bar_chart(ctx, symbol: str, index: str, columns: str, filename: str):
 
     fig.savefig(f"analysis/plots/{filename}", bbox_inches="tight")
 
+
+@CLI.command()
+@click.pass_context
+@click.argument('scenario_search_string', type=str)
+@click.option(
+    "--filename",
+    type=str,
+    default="transmission",
+    required=False,
+    help="Name of the transmission plot",
+)
+def transmission(ctx, scenario_search_string, filename):
+
+    df = collect_results('X_CAP_YCR')
+    fig, axes = explore_transmission(df, scenario_search_string)
+    fig.savefig(
+        f"analysis/plots/{filename}{ctx.obj['plot_ext']}",
+        bbox_inches="tight",
+        transparent=True
+    )
 
 # %% ------------------------------- ###
 # 2. Utils             ###
