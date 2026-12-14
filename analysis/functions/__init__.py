@@ -19,6 +19,10 @@ import pandas as pd
 #          1. Functions           #
 # ------------------------------- #
 
+def _scenarios_sorted(df, aggfunc: str = 'sum'):
+    totals = df.pivot_table(index='Scenario', values='Value', aggfunc=aggfunc, fill_value=0)
+    scenarios_sorted = list(totals.sum(axis=1).sort_values(ascending=True).index)
+    return scenarios_sorted, totals
 
 def find_most_recent_result(sc_folder: str):
     """Find the most recent MainResults in a scenario/model folder"""

@@ -20,6 +20,7 @@ import sys
 from pathlib import Path
 import re
 import cmcrameri.cm as cmc
+from .__init__ import _scenarios_sorted
 
 SCENARIO_SUFFIX_RE = re.compile(r"_(?:F|R)\d{4}$")
 
@@ -38,9 +39,9 @@ def explore_transmission(df: pd.DataFrame, scenario_contains: str, clean: bool =
     df=df.query(f'Scenario.str.contains("{scenario_contains}")')
 
     # Sorting
+    scenarios_sorted, _ = _scenarios_sorted(df)
     totals = df.pivot_table(index='Scenario', values='Value', columns='To', aggfunc=lambda x: np.sum(x)/2, fill_value=0)
-    scenarios_sort = totals.sum(axis=1).sort_values(ascending=True).index
-    totals = totals.loc[scenarios_sort]
+    totals = totals.loc[scenarios_sorted]
 
     if clean:
         totals.index = [SCENARIO_SUFFIX_RE.sub("", s) for s in totals.index]
