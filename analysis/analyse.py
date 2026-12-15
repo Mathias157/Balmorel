@@ -31,7 +31,9 @@ from functions import (
     collect_adequacy_results,
     format_backcap_adequacy_results,
     format_lole_ens_adequacy_results,
-    _scenarios_sorted
+    _scenarios_sorted,
+    SCENARIO_SUFFIX_RE,
+    _clean_scenario_suffix
 )
 from functions.explore_transmission import explore_transmission
 from functions.costs import combine_capex_opex
@@ -404,6 +406,9 @@ def all_maps(ctx, scenario, year):
 @click.option(
     "--sorting", type=str, default=None, help="Sort scenario names alphabetically"
 )
+@click.option(
+    "--clean", is_flag=True, default=False, help="Clean R/F20* suffixes away from GREAT scenarios"
+)
 def cap(
     ctx,
     gen: bool,
@@ -415,7 +420,8 @@ def cap(
     filename: str,
     extra_index: str,
     columns: str,
-    sorting: str | None
+    sorting: str | None,
+    clean: bool
 ):
     """
     Plot generation or storage capacities
@@ -447,27 +453,28 @@ def cap(
         if filters != None:
             df = df.query(filters)
 
+        # Clean
+        if clean:
+            df.Scenario = _clean_scenario_suffix(df.Scenario)
 
         # Sort scenarios
         if sorting == "alphabetic":
-            df = sort_scenarios(df).pivot_table(
-                index=["Scenario", "Year"]+extra_index,
-                columns=columns,
-                values="Value",
-                aggfunc="sum",
-            )
+            df = sort_scenarios(df)
         elif sorting == "sum":
             scenarios_sorted, _ = _scenarios_sorted(df)
             df.Scenario = df.Scenario.astype("category")
             df.Scenario = df.Scenario.cat.set_categories(scenarios_sorted)
 
+        assert 'Year' not in extra_index and len(df.Year.unique()) == 1, "Several model years detected, but years are not in index!"
+
         # Pivot
         df = df.pivot_table(
-            index=["Scenario", "Year"]+extra_index,
+            index=["Scenario"]+extra_index,
             columns=columns,
             values="Value",
             aggfunc="sum",
         )
+
 
         if key == "generation":
             # Drop hydro, as it is an invisibly small capacity
@@ -520,6 +527,7 @@ def cap(
             df.plot(ax=ax, kind="bar", stacked=True)
 
 
+        ax.set_xlabel('')
         ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncols=2)
 
         fig, ax = plot_style(fig, ax, "%s_%s" % (key, filename), legend=False)

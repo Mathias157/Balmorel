@@ -18,11 +18,8 @@ import numpy as np
 import pandas as pd
 import sys
 from pathlib import Path
-import re
 import cmcrameri.cm as cmc
-from .__init__ import _scenarios_sorted
-
-SCENARIO_SUFFIX_RE = re.compile(r"_(?:F|R)\d{4}$")
+from .__init__ import _scenarios_sorted, SCENARIO_SUFFIX_RE, _clean_scenario_suffix
 
 # ------------------------------- #
 #          1. Functions           #
@@ -44,7 +41,7 @@ def explore_transmission(df: pd.DataFrame, scenario_contains: str, clean: bool =
     totals = totals.loc[scenarios_sorted]
 
     if clean:
-        totals.index = [SCENARIO_SUFFIX_RE.sub("", s) for s in totals.index]
+        totals.index = _clean_scenario_suffix(totals.index)
 
     # Plotting
     COLORS = [cmc.batlow(i) for i in np.linspace(0, 2, len(totals))]

@@ -14,10 +14,17 @@ Created on 20.03.2026
 from pathlib import Path
 from pybalmorel import MainResults
 import pandas as pd
+import re
+
+SCENARIO_SUFFIX_RE = re.compile(r"_(?:F|R)\d{4}$")
 
 # ------------------------------- #
 #          1. Functions           #
 # ------------------------------- #
+
+def _clean_scenario_suffix(scenarios: list | pd.Series | pd.Index):
+    cleaned_scenarios = [SCENARIO_SUFFIX_RE.sub("", s) for s in scenarios]
+    return cleaned_scenarios
 
 def _scenarios_sorted(df, aggfunc: str = 'sum'):
     totals = df.pivot_table(index='Scenario', values='Value', aggfunc=aggfunc, fill_value=0)
