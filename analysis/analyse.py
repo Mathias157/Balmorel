@@ -31,6 +31,7 @@ from functions import (
     collect_adequacy_results,
     format_backcap_adequacy_results,
     format_lole_ens_adequacy_results,
+    _scenarios_sorted
 )
 from functions.explore_transmission import explore_transmission
 from functions.costs import combine_capex_opex
@@ -400,6 +401,9 @@ def all_maps(ctx, scenario, year):
 @click.option(
     "--filename", type=str, default="capacity", required=False, help="The filename"
 )
+@click.option(
+    "--sorting", type=str, default=None, help="Sort scenario names alphabetically"
+)
 def cap(
     ctx,
     gen: bool,
@@ -410,7 +414,8 @@ def cap(
     get_df: bool,
     filename: str,
     extra_index: str,
-    columns: str
+    columns: str,
+    sorting: str | None
 ):
     """
     Plot generation or storage capacities
@@ -444,7 +449,20 @@ def cap(
 
 
         # Sort scenarios
-        df = sort_scenarios(df).pivot_table(
+        if sorting == "alphabetic":
+            df = sort_scenarios(df).pivot_table(
+                index=["Scenario", "Year"]+extra_index,
+                columns=columns,
+                values="Value",
+                aggfunc="sum",
+            )
+        elif sorting == "sum":
+            scenarios_sorted, _ = _scenarios_sorted(df)
+            df.Scenario = df.Scenario.astype("category")
+            df.Scenario = df.Scenario.cat.set_categories(scenarios_sorted)
+
+        # Pivot
+        df = df.pivot_table(
             index=["Scenario", "Year"]+extra_index,
             columns=columns,
             values="Value",
