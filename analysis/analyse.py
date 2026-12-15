@@ -49,6 +49,15 @@ from functions.heatmap import (
     relative_deviation,
 )
 from functions.pit_storage import get_storage_profiles
+from functions.production_consumption_map import (
+    COMMODITIES as MAP_COMMODITIES,
+    FIGSIZE as MAP_FIGSIZE,
+    balance_by_region,
+    balance_gap,
+    plot_production_consumption_map,
+    scenario_rows,
+    select_year,
+)
 from gams import GamsWorkspace
 from matplotlib.dates import DateFormatter
 from matplotlib.patches import Wedge as WedgePatch
@@ -196,6 +205,7 @@ def CLI(
             "lcoe",
             "scenario-overview",
             "net-import",
+            "production-consumption-map",
         ]
     ) and not is_help:
         # Locate results
@@ -1574,6 +1584,93 @@ def map(
     )
 
     return fig, ax
+
+
+@CLI.command()
+@click.pass_context
+@click.argument(
+    "commodity", type=click.Choice(list(MAP_COMMODITIES), case_sensitive=False)
+)
+@click.argument("scenario", type=str)
+@click.option(
+    "--year",
+    type=int,
+    required=False,
+    default=None,
+    help="Which year to plot. Only needed for scenarios with several years, i.e. _INV",
+)
+@click.option(
+    "--vmax",
+    type=click.FloatRange(min=0, min_open=True),
+    required=False,
+    default=None,
+    help="Maximum of the colour scale [TWh], to share it between figures",
+)
+@click.option(
+    "--filename",
+    type=str,
+    required=False,
+    default=None,
+    help="The filename, defaults to <commodity>_map_<scenario>",
+)
+def production_consumption_map(
+    ctx, commodity: str, scenario: str, year: int, vmax: float, filename: str
+):
+    """
+    Map production and consumption of a commodity per region, side by side
+
+    SCENARIO is a full scenario name, e.g. base_R2050. The values behind the
+    maps are written to analysis/output.
+    """
+    symbols = ["PRO_YCRAGF", MAP_COMMODITIES[commodity].demand_symbol]
+    results = [collect_results(symbol) for symbol in symbols]
+
+    # Each symbol is cached on its own date, so two caches can hold different runs
+    cache_dates = ", ".join(
+        "%s.pkl from %s"
+        % (
+            symbol,
+            pd.Timestamp.fromtimestamp(
+                (Path(ctx.obj["path"]) / "analysis" / "files" / f"{symbol}.pkl")
+                .stat()
+                .st_mtime
+            ).strftime("%Y-%m-%d %H:%M"),
+        )
+        for symbol in symbols
+    )
+    print(f"Using {cache_dates}")
+
+    try:
+        production, demand = [
+            scenario_rows(df, scenario, symbol) for df, symbol in zip(results, symbols)
+        ]
+        year = select_year(production, year)
+        table = balance_by_region(production, demand, commodity, year)
+        totals, unbalanced = balance_gap(table)
+        print(totals)
+        if unbalanced:
+            print(
+                f"WARNING: {commodity} production and consumption don't balance. "
+                f"Do the caches hold the same run? ({cache_dates})"
+            )
+        fig, axes = plot_production_consumption_map(
+            table, commodity, scenario, year, vmax, ctx.obj["plot_style_for_modules"]
+        )
+    except ValueError as e:
+        raise click.ClickException(f"{e} ({cache_dates})") from e
+
+    if filename is None:
+        filename = f"{commodity}_map_{scenario}"
+        if not scenario.endswith(str(year)):
+            filename += f"_{year}"
+    table.to_csv(Path(ctx.obj["path"]) / "analysis" / "output" / f"{filename}.csv")
+    plot_style(
+        fig,
+        axes[0],
+        filename + ("_dark" if ctx.obj["dark_style"] else ""),
+        legend=False,
+        figsize=MAP_FIGSIZE,
+    )
 
 
 @CLI.command()
