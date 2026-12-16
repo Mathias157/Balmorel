@@ -53,6 +53,7 @@ from functions.production_consumption_map import (
     COMMODITIES as MAP_COMMODITIES,
     FIGSIZE as MAP_FIGSIZE,
     balance_by_region,
+    check_methanation_hydrogen,
     balance_gap,
     plot_production_consumption_map,
     scenario_rows,
@@ -206,6 +207,7 @@ def CLI(
             "scenario-overview",
             "net-import",
             "production-consumption-map",
+            "rebuild-pickles",
         ]
     ) and not is_help:
         # Locate results
@@ -1647,6 +1649,8 @@ def production_consumption_map(
         ]
         year = select_year(production, year)
         table = balance_by_region(production, demand, commodity, year)
+        if commodity == "hydrogen":
+            check_methanation_hydrogen(production, table, year)
         totals, unbalanced = balance_gap(table)
         print(totals)
         if unbalanced:
@@ -2417,6 +2421,55 @@ def RA_Plot(ctx, scenarios: str):
     ax.set_ylabel("Energy Not Served (TWh)")
 
     plot_style(fig, ax, "RA-plot", legend_pos="up")
+
+
+@CLI.command()
+@click.pass_context
+@click.option(
+    "--drop-missing",
+    is_flag=True,
+    help="Rebuild even if a pickle holds scenarios without a MainResults file here, which removes them from it",
+)
+def rebuild_pickles(ctx, drop_missing: bool):
+    """
+    Collect every symbol that has a pickle in analysis/files again
+
+    Same as running each of their commands with --overwrite, without the plots.
+    Stops before changing anything if a pickle holds scenarios that have no
+    MainResults file under --path, e.g. on a machine with only some of the results,
+    or if two folders hold the same scenario, e.g. a leftover Year copy.
+    """
+    files = sorted((Path(ctx.obj["path"]) / "analysis" / "files").glob("*.pkl"))
+    if not files:
+        raise click.ClickException("No pickles in analysis/files to rebuild")
+
+    names = list(ctx.obj["Balmorel"].scenario_names)
+    located = set(names)
+    duplicates = sorted(name for name in located if names.count(name) > 1)
+    if duplicates:
+        raise click.ClickException(
+            "Two folders hold results of the same scenario, which would be counted twice: "
+            f"{', '.join(duplicates)}. Nothing was changed."
+        )
+    missing = {
+        file.name: sorted(set(pd.read_pickle(file)["Scenario"].unique()) - located)
+        for file in files
+    }
+    missing = {name: scenarios for name, scenarios in missing.items() if scenarios}
+    if missing and not drop_missing:
+        raise click.ClickException(
+            "These pickles hold scenarios without a MainResults file here, and would lose them:\n"
+            + "\n".join(
+                f"  {name}: {len(scenarios)}, e.g. {', '.join(scenarios[:5])}"
+                for name, scenarios in missing.items()
+            )
+            + "\nNothing was changed. Run this where all the results are, or add --drop-missing."
+        )
+
+    ctx.obj["overwrite"] = True
+    for file in files:
+        collect_results(file.stem)
+    print(f"Rebuilt {len(files)} pickles from {len(located)} scenarios")
 
 
 @CLI.command()

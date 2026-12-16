@@ -12,9 +12,8 @@ losses, and the two totals balance:
 
 - electricity: EL_DEMAND_YCR. EV charging is net of V2G.
 - heat: H_DEMAND_YCRA.
-- hydrogen: H2_DEMAND_YCR, plus the hydrogen used by biogas methanation.
-  OUTPUT_SUMMARY.inc leaves that use out of the symbol, although it is in the
-  hydrogen balance (hydrogen_eqndecdef.inc, METHANATION_DH2).
+- hydrogen: H2_DEMAND_YCR. Results from before 2026-12-16 lack the hydrogen used
+  by biogas methanation. Those are refused, see check_methanation_hydrogen.
 - biomethane: F_CONS_YCRA, Fuel BIOMETHANE. Balmorel calls all renewable methane
   BIOMETHANE, although some of it is e-methane, made from hydrogen and captured
   CO2 (Technology BIOMETH-DAC). Natural gas is a separate fuel and isn't included.
@@ -62,7 +61,8 @@ COMMODITIES = {
     "biomethane": Commodity("F_CONS_YCRA", "Biomethane", "Biomethane incl. e-methane, excl. fossil gas", fuel="BIOMETHANE"),
 }
 
-# MWh H2 per MWh biomethane, all vintages (base/data/HYDROGEN_METHANATION_DH2.inc)
+# MWh H2 per MWh biomethane, all vintages (base/data/HYDROGEN_METHANATION_DH2.inc).
+# Only used to recognise results that lack this hydrogen, never to add it.
 METHANATION_H2 = 0.5169
 
 LABEL_SHARE = 0.03  # of the map's total
@@ -125,11 +125,20 @@ def balance_by_region(production: pd.DataFrame, demand: pd.DataFrame, commodity:
     def per_region(rows: pd.DataFrame) -> pd.Series:
         return rows.groupby("Region")["Value"].sum().reindex(regions, fill_value=0.0)
 
-    table = pd.DataFrame({"production": per_region(produced), "consumption": per_region(demand)})
-    if commodity == "hydrogen":
-        methanation = per_region(production[production["Technology"] == "BIOGASMETHANATION"]) * METHANATION_H2
-        table["consumption"] += methanation
-    return table
+    return pd.DataFrame({"production": per_region(produced), "consumption": per_region(demand)})
+
+
+def check_methanation_hydrogen(production: pd.DataFrame, table: pd.DataFrame, year: int) -> None:
+    """Raises if hydrogen consumption lacks exactly what biogas methanation
+    used, i.e. the result file is from before OUTPUT_SUMMARY.inc counted it."""
+    methanation = (production["Technology"] == "BIOGASMETHANATION") & (production["Year"] == year)
+    missing = production.loc[methanation, "Value"].sum() * METHANATION_H2
+    gap = table["production"].sum() - table["consumption"].sum()
+    if missing > MIN_PEAK and abs(gap - missing) < BALANCE_TOLERANCE * missing:
+        raise ValueError(
+            f"H2_DEMAND_YCR lacks the {missing:.1f} TWh of hydrogen used by biogas methanation. Correct the result "
+            "files (in GREAT: pixi run fix-h2-demand --apply), then rebuild the pickle with rebuild-pickles"
+        )
 
 
 def balance_gap(table: pd.DataFrame) -> tuple[str, bool]:
