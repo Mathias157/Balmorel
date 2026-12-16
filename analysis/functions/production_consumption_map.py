@@ -15,8 +15,9 @@ losses, and the two totals balance:
 - hydrogen: H2_DEMAND_YCR, plus the hydrogen used by biogas methanation.
   OUTPUT_SUMMARY.inc leaves that use out of the symbol, although it is in the
   hydrogen balance (hydrogen_eqndecdef.inc, METHANATION_DH2).
-- biomethane: F_CONS_YCRA, Fuel BIOMETHANE. This is all non-fossil methane,
-  e-methane included. Natural gas is a separate fuel and isn't included.
+- biomethane: F_CONS_YCRA, Fuel BIOMETHANE. Balmorel calls all renewable methane
+  BIOMETHANE, although some of it is e-methane, made from hydrogen and captured
+  CO2 (Technology BIOMETH-DAC). Natural gas is a separate fuel and isn't included.
 
 The difference between the maps is each region's net export. For electricity
 and hydrogen it follows from the modelled grids. Biomethane has no grid: it
@@ -58,7 +59,7 @@ COMMODITIES = {
     "electricity": Commodity("EL_DEMAND_YCR", "Electricity", "Electricity, incl. losses, excl. storage cycling"),
     "heat": Commodity("H_DEMAND_YCRA", "Heat", "Heat, incl. losses, excl. storage cycling"),
     "hydrogen": Commodity("H2_DEMAND_YCR", "Hydrogen", "Hydrogen, incl. losses, excl. storage cycling"),
-    "biomethane": Commodity("F_CONS_YCRA", "Methane", "Biomethane and e-methane, excl. fossil gas", fuel="BIOMETHANE"),
+    "biomethane": Commodity("F_CONS_YCRA", "Biomethane", "Biomethane incl. e-methane, excl. fossil gas", fuel="BIOMETHANE"),
 }
 
 # MWh H2 per MWh biomethane, all vintages (base/data/HYDROGEN_METHANATION_DH2.inc)
