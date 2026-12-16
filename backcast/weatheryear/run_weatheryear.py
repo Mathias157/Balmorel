@@ -8,6 +8,10 @@ Run from backcast/weatheryear:
 WTRRRVAR_T.inc from the CapDev output already in output/, with their Hydro
 Inflow Fallback (nearest region's profile). The other files keep later
 steps' changes (demand-profile rewrites DE_VAR_T.inc, vre-flh the FLH).
+
+The reservoir_hydro step writes its *_RESERVOIR.inc overrides straight into
+../data, and its tables to output/<year>/reservoir_hydro; plot them with
+    pixi run python -m pybalmorel.weatheryear.reservoir_hydro_plot 2023 --entsoe-path ../entsoedata [-r NO2]
 """
 import sys
 
@@ -27,6 +31,7 @@ if not hydro_profiles_only:
     wy.get_demand_data()
     wy.get_hydro_data()
     wy.get_cop_data()
+    wy.get_reservoir_hydro()
 
 # Write the actual-weather (raw) output into the backcast's data/ folder,
 # overwriting the files it writes there

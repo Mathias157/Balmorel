@@ -36,5 +36,18 @@ hydro_flh:
   scenario: backcast
   capacity_year: 2023
 
+# Reservoir hydro of the weather year (pybalmorel ADR 0020): equal Reservoir
+# Steps priced by the 2023 Hydro Bid Curve, volumes fitted to the 2023
+# Reservoir Filling, and the Level Band fitted for BG, ME, PT, RO and SE4
+# (ADR 0018). Reads model/backcast_input_data.gdx if it exists, like hydro_flh.
+reservoir_hydro:
+  balmorel_path: ../..
+  scenario: backcast
+  entsoe_path: ../entsoedata
+  capacity_year: 2023
+  volume_years: [2023]
+  fit_band: [BG, ME, PT, RO, SE4]
+  download: false
+
 spaceHeat_to_hotWater_ratio: 0.7
 ann_corr_fac_ref_year: 2012

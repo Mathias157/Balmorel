@@ -34,6 +34,10 @@ $setglobal reduced_vqdebug
 *!option ES *Early Sprint
 *!option ENTSOE *ENTSOE TYNDP 2024 scenario
 *!option APS *IEA WEO 2024 APS scenario
+* Default when neither the line above nor --SCNAME= sets it: base/data/FUELPRICE.inc
+* includes FUELPRICE_%SCNAME%.inc, so the model can't compile without one (e.g. in
+* pybalmorel's Balmorel_ReadData.gms).
+$if not set SCNAME $setglobal SCNAME APS
 
 *===============================================================================
 *===============================================================================

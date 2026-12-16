@@ -310,3 +310,23 @@ fuel-price scenario name; `EMI_POL`/`FUELPRICE` both key off `%SCNAME%`).
   makes `FUELPRICE_DOL=YYY_AAA_FFF_SSS_TTT` practical for a scenario that
   only has real daily/weekly data for a handful of fuels (issue 5 above notes
   the tradeoff: this list needs to be kept in sync with the data by hand).
+
+## Amendment (2026-12-15): the series in their own file, base back to annual
+
+- pybalmorel's `backcasting fuelprices` now writes the series to
+  `FUELPRICE_SERIES.inc` and only appends its `$if EXIST` include to the
+  scenario's `FUELPRICE.inc` (pybalmorel `docs/preprocessing/preparing_backcast.md`).
+  Whatever the scenario's `FUELPRICE.inc` already does to provide the annual
+  prices, such as the `FUELPRICE_%SCNAME%.inc` dispatch, stays its own, so
+  regenerating the series no longer drops it.
+- Base data is back to annual prices for every fuel: `base/data/FUELPRICE.inc`
+  is `great`'s `FUELPRICE_%SCNAME%.inc` dispatch, `FUELPRICE_APS.inc` has its
+  NATGAS and COAL columns back (still writing `FUELPRICE_CONSTANT_Y`), and
+  `FUELPRICE_CONSTANT.inc` is `FUELPRICE_CONSTANT(FFF) = YES;`. The 2024
+  NATGAS/COAL series that base held are gone.
+- With every fuel annual, no data file assigns `FUELPRICE`, which GAMS
+  refuses (error 141). `bb4datainc.inc` now assigns it nothing (`$0`) after
+  its include.
+- `base/model/balopt.opt` defaults `SCNAME` to `APS` when neither its option
+  line nor `--SCNAME=` sets it. Without it, base can't compile, e.g. in
+  pybalmorel's `Balmorel_ReadData.gms`.

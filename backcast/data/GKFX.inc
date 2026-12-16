@@ -43,3 +43,6 @@ GKFX('2023','NO3_ONS_Existing_RG3','GNR_WT_Wind_ONS_Existing_RG3') = 2120 / 837.
 * Added 2026-12-04; base unchanged.
 GKFX('2023','IT_VRE-PV_Utility_scale_no_tracking_RG1','GNR_PV-Utility_scale_no_tracking_RG1_Existing') = 12760.3;
 GKFX('2023','FIN_VRE-PV_Utility_scale_no_tracking_RG1','GNR_PV-Utility_scale_no_tracking_RG1_Existing') = 712.1;
+
+* Reservoir hydro of the weather year, by pybalmorel.weatheryear.reservoir_hydro (see pybalmorel ADR 0020)
+$if EXIST '../data/GKFX_RESERVOIR.inc' $INCLUDE '../data/GKFX_RESERVOIR.inc';

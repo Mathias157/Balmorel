@@ -718,6 +718,12 @@ $ifi %FUELPRICE_DOL%==YYY_AAA_FFF_SSS_TTT  PARAMETER FUELPRICE(YYY,AAA,FFF,SSS,T
 $if     EXIST '../data/FUELPRICE.inc' $INCLUDE      '../data/FUELPRICE.inc';
 $if not EXIST '../data/FUELPRICE.inc' $INCLUDE '../../base/data/FUELPRICE.inc';
 %semislash%;
+* FUELPRICE only holds the fuels that are not in FUELPRICE_CONSTANT. Where every fuel
+* is annual (base), no data file assigns it, which GAMS refuses (error 141) without
+* this assignment of nothing.
+$ifi %FUELPRICE_DOL%==YYY_AAA_FFF          FUELPRICE(YYY,AAA,FFF)$0 = 0;
+$ifi %FUELPRICE_DOL%==YYY_AAA_FFF_SSS      FUELPRICE(YYY,AAA,FFF,SSS)$0 = 0;
+$ifi %FUELPRICE_DOL%==YYY_AAA_FFF_SSS_TTT  FUELPRICE(YYY,AAA,FFF,SSS,TTT)$0 = 0;
 
 * Always-3-dim, annual-only fuel prices from addons (e.g. HYDROGEN_FUELPRICE.inc's
 * imported H2/NATGAS_CCS prices and 2024 backcasting adjustments). Populated by
