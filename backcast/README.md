@@ -366,3 +366,37 @@ The `nuclear` ablation also drops `GKFX.inc`, since its 2023 nuclear units
 only close through the weekly ratings. The full-year run's results cover
 every 7th hour only. When comparing them with ENTSO-E, sample ENTSO-E at the
 same hours, or use the annual symbols (`PRO_YCRAGF`).
+
+### Hydro bid curve, with and without
+
+`jobs/submit_backcast_hydrocurve_ablation.sh` tests one development, the
+Reservoir Steps and their Hydro Bid Curve (pybalmorel ADR 0020), on the
+hourly rolling run. It builds two folders from one snapshot of `data/` and
+submits them at once, so they run in parallel; each job solves its own
+full-year run and then its own rolling run
+(`jobs/backcast_ablation_rolling.sh`).
+
+| Folder | Reservoir hydro |
+|---|---|
+| `backcast_abl_hydrocurve_with` | The current backcast: 10 equal steps per area, VOM from the 2023 bid curve (1 to 209 €2016/MWh) |
+| `backcast_abl_hydrocurve_without` | Base's own units and `GDATA` costs: one or two blocks per continental area at VOM 0–1, the Nordic ten steps at VOM 1–10 |
+
+Capacity, reservoir volume, Level Band, inflow and ratings are the same per
+area in both. The `without` arm gives base's units the steps' storage per MW;
+otherwise it would also undo the volume fit, and leave AT without storage.
+Comparing the two arms' input GDXs (2026-12-16, hourly profiles left out, as
+both arms copy the same files), only `GKFX`, `GKRATE`, `GOMVCOSTO` and
+`HYRSMAXVOL_G` differ, and only through the split.
+
+1. `pixi run sync-up`, then on the cluster:
+   `jobs/submit_backcast_hydrocurve_ablation.sh`. It stops if `base/data`
+   still holds the hand-made steps of Balmorel_data `67783d9`, because then
+   there is no `without`.
+2. Fetch both: `for a in with without; do mkdir -p
+   backcast_abl_hydrocurve_$a/model; pixi run sync-mainresults
+   backcast_abl_hydrocurve_$a; done`
+3. `pixi run python analysis/backcast_hydrocurve_ablation.py` scores both
+   rolling runs against ENTSO-E. The curve is estimated from 2023's own
+   within-week prices and hydro output, so judge it on the metrics it wasn't
+   fitted to: mean price, monthly price error and hydro energy in the wrong
+   week.
