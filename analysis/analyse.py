@@ -1580,7 +1580,8 @@ def map(
 
     fig.savefig(
         "analysis/plots/map_%s%s"
-        % (commodity + "-" + str(year) + "-" + scenario, ctx.obj["plot_ext"])
+        % (commodity + "-" + str(year) + "-" + scenario, ctx.obj["plot_ext"]),
+           transparent=True
     )
 
     return fig, ax
