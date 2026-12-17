@@ -62,6 +62,7 @@ from functions.production_consumption_map import (
 from gams import GamsWorkspace
 from matplotlib.dates import DateFormatter
 from matplotlib.patches import Wedge as WedgePatch
+from matplotlib.ticker import MaxNLocator, ScalarFormatter
 from premailer import transform
 from pybalmorel import Balmorel, MainResults
 from pybalmorel.formatting import balmorel_colours, mberos_colours
@@ -70,6 +71,15 @@ from pybalmorel import geofiles
 
 # Parameters
 GAMS_SYSTEM_DIR = config("GAMS_SYSTEM_DIR")
+
+# The backgrounds pybalmorel's plot_map accepts (its docstring only lists the storages)
+MAP_BACKGROUNDS = [
+    "H2 Net Export",
+    "Elec Net Export",
+    "H2 Storage",
+    "Elec Storage",
+    "Elec Price",
+]
 
 # Some formatting
 balmorel_colours["SYNFUELPRODUCER"] = "#E8C3A8"
@@ -1528,6 +1538,23 @@ def profile(ctx, commodity: str, scenario: str, node: str, year: int, columns: s
 @click.argument("lat-lims", type=list, default=[54.4, 58])
 @click.option("--lines", type=str, default="UtilizationYear")
 @click.option("--generation", type=str, default="Production")
+@click.option(
+    "--background",
+    type=click.Choice(MAP_BACKGROUNDS, case_sensitive=False),
+    default=None,
+    help="What to colour the regions by. Net export is annual export minus import, so importers are negative",
+)
+@click.option(
+    "--background-max",
+    type=click.FloatRange(min=0, min_open=True),
+    default=None,
+    help="Maximum of the background colour scale, to share it between figures. Net export scales go from -max to max, the others from 0 to max",
+)
+@click.option(
+    "--no-pies",
+    is_flag=True,
+    help="Leave out the generation pies. Writes the background values on the regions instead, if there is a background",
+)
 def map(
     ctx,
     commodity: str,
@@ -1539,9 +1566,21 @@ def map(
     lat_lims: list,
     lines: str,
     generation: str,
-    generation_show: bool = True,
+    background: str,
+    background_max: float,
+    no_pies: bool,
 ):
-    """Plot transmission capacity maps for electricity or hydrogen"""
+    """
+    Plot transmission maps for electricity or hydrogen
+
+    The lines show utilisation, flow or capacity, the pies generation, and the
+    regions can be coloured by e.g. net export:
+
+    analyse map hydrogen base_R2050 --background "H2 Net Export" --lines FlowYear --no-pies
+    """
+
+    if background_max is not None and background is None:
+        raise click.UsageError("--background-max needs a --background")
 
     model = ctx.obj["Balmorel"]
     model_path = os.path.join(
@@ -1561,6 +1600,14 @@ def map(
     # Pie radius for comparing scenarios
     pie_radius_max = 1.5
 
+    background_kwargs = {}
+    if background is not None:
+        # The labels sit where the pies do, so only one of them can be shown
+        background_kwargs["background_label_show"] = no_pies
+        if background_max is not None:
+            background_min = -background_max if "Net Export" in background else 0
+            background_kwargs["background_scale"] = [background_min, background_max]
+
     fig, ax = res.plot_map(
         scenario,
         year,
@@ -1568,21 +1615,35 @@ def map(
         path_to_geofile=geofile,
         geo_file_region_column=geofile_region_column,
         lines=lines,
-        generation=generation,
+        generation=None if no_pies else generation,
+        background=background,
         style=ctx.obj["plot_style_for_modules"],
         pie_radius_max=pie_radius_max,
         pie_radius_min=0.2,
         regions_model_color="lightgray",
         regions_ext_color="lightgray",
-        **{"generation_show": generation_show},
+        **background_kwargs,
     )
     # Default input is zooming in on Denmark
     # ax.set_xlim(lon_lims)
     # ax.set_ylim(lat_lims)
 
+    filename = commodity + "-" + str(year) + "-" + scenario
+    if background is not None:
+        filename += "-" + background.lower().replace(" ", "_")
+
+        # plot_map puts a tick at every 2 units, whatever the range of the scale
+        for cax in fig.axes:
+            if cax.get_ylabel().startswith(background):
+                cax.yaxis.set_major_locator(MaxNLocator(nbins=10))
+                cax.yaxis.set_major_formatter(ScalarFormatter())
+
+        # ..and draws the labels below the lines
+        for label in ax.texts:
+            label.set_zorder(10)
+
     fig.savefig(
-        "analysis/plots/map_%s%s"
-        % (commodity + "-" + str(year) + "-" + scenario, ctx.obj["plot_ext"]),
+        "analysis/plots/map_%s%s" % (filename, ctx.obj["plot_ext"]),
            transparent=True
     )
 
@@ -1724,7 +1785,7 @@ def find_h2_synfuel_location(ctx, scenario: str, commodity: str, year: int = 205
         year=year,
         geofile=geofile,
         geofile_region_column=geofile_region_column,
-        generation_show=False,
+        no_pies=True,
     )
 
     print("Max. capacities:")
