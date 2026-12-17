@@ -48,6 +48,7 @@ from functions.heatmap import (
     plot_net_import_heatmap,
     relative_deviation,
 )
+from functions.map_projection import remove_border, use_equal_area
 from functions.pit_storage import get_storage_profiles
 from functions.production_consumption_map import (
     COMMODITIES as MAP_COMMODITIES,
@@ -1641,6 +1642,11 @@ def map(
         # ..and draws the labels below the lines
         for label in ax.texts:
             label.set_zorder(10)
+
+    remove_border(ax)
+    # Other geofiles keep lon/lat, as the European frame wouldn't fit them
+    if geofile is None:
+        use_equal_area(fig, ax)
 
     fig.savefig(
         "analysis/plots/map_%s%s" % (filename, ctx.obj["plot_ext"]),
