@@ -78,6 +78,12 @@ weatheryeardata/
 /[A-Z][A-Z0-9][NY][A-Z][A-Z0-9][NY]/
 /ALLN/
 /ALLNNPY/
+/EVNEINH2N/
+/EVNEINH2NNPY/
+/PVNFENHPNTPNHSNSSN/
+/PVNFENHPNTPNHSNSSNNPY/
+/PVNFENHPNTPNHSNSSNEVNEINH2N/
+/PVNFENHPNTPNHSNSSNEVNEINH2NNPY/
 # Year copies (jobs/slurm-cr/functions.sh) - temporary, deleted once their results are moved back
 /*_Y20[0-9][0-9]/
 # CPLEX test copies (jobs/slurm-cr/submit_fullyear_cplextest.sh) - temporary, deleted once compared.
