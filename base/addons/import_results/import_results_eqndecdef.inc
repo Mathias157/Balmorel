@@ -6,6 +6,8 @@ $ifi not %HYRSBB123%==cont    $goto label_no_hydro_results_import
 EQUATION    QWATERVOLINI(Y,AAA,S)   'Hydro energy (volume) in storage at the beginning of the seasons (MWh)' ;
 QWATERVOLINI(IY411,IA,IS3_ONLYNEXT)$(SUM(IGHYRS,IAGK_HASORPOT(IY411,IA,IGHYRS)) AND IVHYRS_SL(IY411,IA))..
   VHYRS_S(IY411,IA,IS3_ONLYNEXT) - VHYRS_SL(IY411,IA,IS3_ONLYNEXT)
+* Hydro band: end the season up to VHYRS_SLDN.UP below the imported level (docs/adr/0006)
+$ifi %HYRSBB123BAND%==yes  + VHYRS_SLDN(IY411,IA,IS3_ONLYNEXT)
   =E=
    0
 ;

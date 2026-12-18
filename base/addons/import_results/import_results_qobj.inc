@@ -7,6 +7,16 @@ $ifi not %HYRSBB123%==price    $goto label_no_hydro_price
                                              )
 $label label_no_hydro_price
 
+* Hydro band (docs/adr/0006): HYRSBB123BAND_COST per MWh below the imported level. Volumes are in
+* actual MWh (IHYRST), hourly costs are weighted by IHOURFRAC*IHOURSINST: the ratio converts the
+* cost to the same footing, so it compares with prices in Money/MWh.
+$ifi not %HYRSBB123%==cont      $goto label_no_hydro_band
+$ifi not %HYRSBB123BAND%==yes   $goto label_no_hydro_band
+                                       +    %HYRSBB123BAND_COST% * SUM((IS3,T), IHOURFRAC*IHOURSINST(IS3,T)) / SUM((IS3,T), IHYRST(IS3,T))
+                                             * SUM(IA$(SUM(IGHYRS,IAGK_HASORPOT(Y,IA,IGHYRS)) AND IVHYRS_SL(Y,IA)),
+                                                 SUM(IS3_ONLYNEXT, VHYRS_SLDN(Y,IA,IS3_ONLYNEXT)))
+$label label_no_hydro_band
+
 
 $ifi not %ADDESTOVOLTS%==price    $goto label_no_interseasonal_electricity_storage_price
                                    +SUM((IS3,T,IA,IGESTOS)$(IAGK_HASORPOT(Y,IA,IGESTOS)),

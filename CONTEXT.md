@@ -112,6 +112,15 @@ The level of a country's hydro reservoirs at the start of each week of a
 backcast run. It is compared against the reservoir filling.
 _Avoid_: Storage profile
 
+**Hydro hand-off band**:
+How far below the full-year run's reservoir level the rolling run may end a
+week: at most two hours of the area's full reservoir output, at a small cost
+per MWh. The rolling run carries the shortfall into the next week and ends
+the year at the full-year run's level, so its hydro energy over the year is
+the full-year run's. It absorbs the difference between the full-year run's
+24 sampled hours of a week and the week's 168 (docs/adr/0006).
+_Avoid_: Water slack (suggests extra water), hydro slack
+
 **VRE level**:
 The annual output a country's wind or solar fleet could deliver in the
 backcast year: the weather year's full-load hours, scaled per country and

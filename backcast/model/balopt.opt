@@ -682,6 +682,16 @@ $setglobal HYRSBB123 cont
 *!option quantprice    !Text "Use seasonal quantities and prices for hydro generation (from HYRSG.gdx?? and WATERVAL.gdx) in in this run (not implemented in BB4)"
 *!option cont          !Text "Use seasonal content for hydro generation (from VHYRS_SL.gdx) in in this run"
 *!option none          !Text "Do not not use this hydro addon"
+
+* Hydro band, only with HYRSBB123 cont (docs/adr/0006): a season may end below the imported level
+* by at most HYRSBB123BAND_HOURS hours of the area's full reservoir output, at HYRSBB123BAND_COST
+* Money/MWh. Rolling seasons carry the shortfall into the next season and the last season ends at
+* the imported level, so the year's water is unchanged. It absorbs the F->R sampling error.
+$setglobal HYRSBB123BAND yes
+*!option yes           !Text "Allow the band"
+*!option               !Text "Hold the imported level exactly"
+$setglobal HYRSBB123BAND_HOURS 2
+$setglobal HYRSBB123BAND_COST 10
 * ------------------ END OF HYDRO---------------------------------
 
 *--------------------INTERSEASONAL STORAGE-----------------------------------------------------------
